@@ -182,7 +182,7 @@ Every run downloads the **full** history again (not only new days): yfinance rec
 
 ## Ideas for improvement
 
-* * Repeat the random selection check on other periods (walk-forward) to see if the edge is stable in time.
+* Repeat the random selection check on other periods (walk-forward) to see if the edge is stable in time.
 * Normalize price-unit indicators by price; add market features from the GD.AT index (stock growth minus index growth).
 * Walk-forward retraining (e.g. every quarter) instead of one train period.
 * Next-day open execution, Sharpe ratio and maximum drawdown for strategies, limit of concurrent positions.
