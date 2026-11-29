@@ -1,7 +1,7 @@
 [project]
 name = "greek-stocks-ml-trading"
 version = "0.1.0"
-description = "Add your description here"
+description = "End-to-end ML trading strategy for Greek stocks (Euronext Athens): data, features, models, simulation"
 readme = "README.md"
 authors = [
     { name = "SunnyFoxxy", email = "119753950+SunnyFoxxy@users.noreply.github.com" }
