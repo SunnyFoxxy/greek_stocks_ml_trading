@@ -6,7 +6,7 @@ readme = "README.md"
 authors = [
     { name = "SunnyFoxxy", email = "119753950+SunnyFoxxy@users.noreply.github.com" }
 ]
-requires-python = ">=3.14"
+requires-python = ">=3.12"
 dependencies = [
     "jupyter>=1.1.1",
     "matplotlib>=3.11.2",
