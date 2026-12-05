@@ -65,7 +65,7 @@ def benchmarks(df_pred, df_index):
     df_index = df_index[(df_index['date'] >= first_date) & (df_index['date'] <= last_date)].sort_values('date')
     index_growth = df_index['adj_close'].iloc[-1] / df_index['adj_close'].iloc[0]
 
-    return pd.DataFrame({'strategy': ['equal_weight_buy_and_hold', 'index_' + config.INDEX_TICKER],
+    return pd.DataFrame({'strategy': ['equal_weight_33', 'index_' + config.INDEX_TICKER],
                          'cagr': [portfolio_growth ** (1 / years) - 1, index_growth ** (1 / years) - 1]})
 
 
@@ -76,14 +76,14 @@ def compare_with_benchmarks(df_results, df_benchmarks, fee=0.003):
     return pd.concat([df_compare, df_benchmarks], ignore_index=True).sort_values('cagr', ascending=False)
 
 
-def latest_trades(df_pred, strategies=config.BEST_STRATEGIES, proba_col='proba_xgb_b'):
+def latest_trades(df_pred, strategies=config.BEST_STRATEGIES, proba_cols=('proba_xgb_b', 'proba_xgb_a')):
     """Stocks with a signal on the last available date for the best strategies."""
     df_latest = df_pred[df_pred['split'] == 'latest']
     df_latest = df_latest[df_latest['date'] == df_latest['date'].max()]
     results = [df_latest[df_latest[signal] == 1].assign(strategy=strategy)
                for strategy, signal in strategies.items()]
-    return (pd.concat(results)[['strategy', 'date', 'ticker', proba_col]]
-            .sort_values(['strategy', proba_col], ascending=[True, False]))
+    return (pd.concat(results)[['strategy', 'date', 'ticker', *proba_cols]]
+            .sort_values(['strategy', proba_cols[0]], ascending=[True, False]))
 
 
 def run_simulation(data_dir=config.DATA_DIR):

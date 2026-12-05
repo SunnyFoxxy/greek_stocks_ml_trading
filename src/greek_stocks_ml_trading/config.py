@@ -32,10 +32,13 @@ MAX_DAILY_MOVE = 0.4
 GROWTH_PERIODS = [1, 3, 7, 30, 90, 252]
 ROLLING_WINDOW = 30
 HORIZON = 30
-TARGET = 'is_positive_growth_30d_future'
+TARGET = 'is_above_median_growth_30d_future'
 TARGET_GROWTH = 'growth_future_30d'
 MACRO_COLUMNS = ['gr_10y', 'de_10y', 'spread_gr_de', 'deposit_rate']
 DUMMY_SOURCE_COLUMNS = ['month', 'weekday', 'wom', 'ticker', 'sector']
+# TA-Lib indicators in price units or cumulative: not comparable between stocks (notebook 03)
+EXCLUDED_FEATURES = ['adosc', 'obv', 'ad', 'atr', 'apo', 'macd', 'mom',
+                     'ht_phasor_inphase', 'ht_phasor_quadrature', 'macdsignal', 'macdhist']
 
 # Temporal split
 TRAIN_PROP = 0.7
@@ -46,11 +49,11 @@ GAP_DAYS = 45
 FIXED_PARAMS = {'n_jobs': -1, 'random_state': 42}
 MODELS = {
     'rf_b': (RandomForestClassifier, 'no_macro',
-             {'n_estimators': 200, 'max_depth': 5, 'min_samples_leaf': 200}),
-    'xgb_b': (XGBClassifier, 'no_macro',
-              {'n_estimators': 300, 'max_depth': 7, 'learning_rate': 0.05, 'min_child_weight': 1}),
+             {'n_estimators': 100, 'max_depth': 8, 'min_samples_leaf': 200}),
     'xgb_a': (XGBClassifier, 'all',
-              {'n_estimators': 400, 'max_depth': 2, 'learning_rate': 0.01, 'min_child_weight': 30}),
+              {'n_estimators': 400, 'max_depth': 4, 'learning_rate': 0.01, 'min_child_weight': 1}),
+    'xgb_b': (XGBClassifier, 'no_macro',
+              {'n_estimators': 300, 'max_depth': 5, 'learning_rate': 0.001, 'min_child_weight': 10}),
 }
 # thresholds are quantiles of validation probabilities: top 25% and top 10%
 QUANTILES = {'top25': 0.75, 'top10': 0.9}
@@ -69,4 +72,4 @@ STRATEGIES = {
     'sim4': 'signal_xgb_a_top3day',
     'sim5': 'signal_xgb_b_top3day',
 }
-BEST_STRATEGIES = {'sim2': 'signal_xgb_b_top10', 'sim5': 'signal_xgb_b_top3day'}
+BEST_STRATEGIES = {'sim2': 'signal_xgb_b_top10', 'sim4': 'signal_xgb_a_top3day', 'sim5': 'signal_xgb_b_top3day'}

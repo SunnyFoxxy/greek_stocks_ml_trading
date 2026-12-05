@@ -29,7 +29,9 @@ def adjust_prices(df):
 
 
 def add_price_features(df):
-    """Growth for previous periods, daily return, volatility and average turnover (per ticker)."""
+    """Growth for previous periods, daily return, volatility and turnover ratio (per ticker).
+
+    turnover_ratio = today's turnover / its 30-day rolling mean: comparable between stocks."""
     by_ticker = df.groupby('ticker')
     for i in config.GROWTH_PERIODS:
         df['growth_' + str(i) + 'd'] = df['adj_close'] / by_ticker['adj_close'].shift(i)
@@ -37,7 +39,7 @@ def add_price_features(df):
     window = config.ROLLING_WINDOW
     df['volatility_30d'] = df.groupby('ticker')['daily_return'].transform(lambda x: x.rolling(window).std())
     df['turnover'] = df['volume'] * df['close']
-    df['daily_turnover'] = df.groupby('ticker')['turnover'].transform(lambda x: x.rolling(window).mean())
+    df['turnover_ratio'] = df['turnover'] / df.groupby('ticker')['turnover'].transform(lambda x: x.rolling(window).mean())
     return df
 
 
@@ -137,22 +139,26 @@ def add_calendar_and_dummies(df, df_tickers):
 
 
 def add_target(df):
-    """Growth in the next HORIZON trading days and its binary version. Last HORIZON rows of every
-    ticker have no target (NaN) and are kept for the latest predictions."""
+    """Growth in the next HORIZON trading days and the binary target: 1 if this growth is above
+    the median growth of all stocks on the same date. Last HORIZON rows of every ticker have
+    no target (NaN) and are kept for the latest predictions."""
     df = df.sort_values(['ticker', 'date']).reset_index(drop=True)
     future_price = df.groupby('ticker')['adj_close'].shift(-config.HORIZON)
     df[config.TARGET_GROWTH] = future_price / df['adj_close']
-    df[config.TARGET] = (df[config.TARGET_GROWTH] > 1).where(df[config.TARGET_GROWTH].notna()).astype('Int64')
+    median_growth = df.groupby('date')[config.TARGET_GROWTH].transform('median')
+    df[config.TARGET] = ((df[config.TARGET_GROWTH] > median_growth)
+                         .where(df[config.TARGET_GROWTH].notna()).astype('Int64'))
     return df
 
 
 def get_feature_sets(df, dummies):
-    """Feature sets: TO_PREDICT, DUMMIES and NUMERICAL (everything else except prices and service columns)."""
+    """Feature sets: TO_PREDICT, DUMMIES and NUMERICAL (everything else except prices, service columns
+    and EXCLUDED_FEATURES)."""
     to_predict = [config.TARGET, config.TARGET_GROWTH]
     adjusted_prices = [col for col in df.columns if any(sub in col for sub in ('_adj', 'adj_'))]
     raw_prices = [col.replace('_adj', '').replace('adj_', '') for col in adjusted_prices]
     exclusions = ['date', 'ticker', 'sector', 'factor', 'volume', 'turnover', 'month', 'weekday', 'wom']
-    all_excluded = {*to_predict, *dummies, *exclusions, *adjusted_prices, *raw_prices}
+    all_excluded = {*to_predict, *dummies, *exclusions, *adjusted_prices, *raw_prices, *config.EXCLUDED_FEATURES}
     numerical = [col for col in df.columns if col not in all_excluded]
     return {'TO_PREDICT': to_predict, 'NUMERICAL': numerical, 'DUMMIES': dummies}
 

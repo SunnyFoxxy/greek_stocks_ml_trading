@@ -86,9 +86,11 @@ def train_and_predict(df, feature_sets, models=config.MODELS, quantiles=config.Q
             signal = 'signal_' + name + '_' + label
             df_pred[signal] = (df_pred['proba_' + name] >= threshold).astype(int)
             result['threshold_' + label] = threshold
+            result['precision_val_' + label] = precision_score(
+                data['y_validation'], (proba_val >= threshold).astype(int), zero_division=0)
             result['precision_test_' + label] = precision_score(
                 data['y_test'], df_pred.loc[test_mask, signal], zero_division=0)
-            result['signals_test_' + label] = df_pred.loc[test_mask, signal].mean()
+            result['signal_test_' + label] = df_pred.loc[test_mask, signal].mean()
         metrics.append(result)
 
     df_metrics = pd.DataFrame(metrics)
