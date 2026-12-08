@@ -224,3 +224,4 @@ __marimo__/
 data/
 .venv/
 logs/
+.DS_Store
