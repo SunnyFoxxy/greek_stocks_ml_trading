@@ -157,7 +157,9 @@ All numbers in this README are from the notebooks, run on data downloaded on 202
 │   └── pipeline.py                 # all steps + command line
 ├── tickers.csv                     # 33 selected stocks with sector
 ├── pyproject.toml, uv.lock         # dependencies (uv)
+├── Dockerfile, .dockerignore       # Docker image for the pipeline
 └── requirements.txt                # dependencies for pip
+
 ```
 
 ## How to run
@@ -173,6 +175,17 @@ uv sync
 On **macOS** XGBoost needs OpenMP: `brew install libomp` (once).
 
 Without uv: `pip install -r requirements.txt`, then `pip install -e .`
+
+**With Docker** (no Python or uv needed):
+
+
+```bash
+docker build -t greek-stocks .
+docker run --rm -v "$(pwd)/data:/code/data" greek-stocks
+```
+
+
+The image runs the same command `greek-stocks-ml-trading`; options are added after the image name, e.g. `docker run --rm -v "$(pwd)/data:/code/data" greek-stocks --no-download`. The `data/` folder is mounted from your computer, so downloaded data and results stay there.
 
 **Run the whole pipeline** (downloads data, a few minutes):
 
